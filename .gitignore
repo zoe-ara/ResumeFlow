@@ -1,0 +1,58 @@
+# Environment variables and secrets
+.env
+.env.*
+*.env
+# Exception: root template has no real values, only placeholders — reviewed.
+!/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Python cache and dependencies
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+venv/
+
+# Runtime data and outputs
+outputs/
+work/
+test-output/
+*.log
+
+# Database files and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*~
+*.zip
+
+# Browser and authentication data
+cookies.json
+storage_state.json
+browser_profile/
+sessions/
+
+# Operating system files
+Thumbs.db
+.DS_Store
+# Sensitive project data
+/jobinja_standalone/data/
+/monthly_bonus/*.json
+/config/e_estekhdam_jobs.yaml
+/jobinja_standalone/verified_jobs.json
+/jobinja_standalone/job_filters.json
+/e_estekhdam.env.example
+/test_allowlist_collector.patch
+
+# Backup and runtime files
+*.orig
+*.backup*
+*.lock
+/app/jobvision_filter_backup.py

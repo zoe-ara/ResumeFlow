@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ company_label }} — سایت‌ها{% endblock %}
+{% block breadcrumb %}
+<nav class="crumbs">
+  <a href="{{ url_for('index') }}">خانه</a><span class="sep">/</span><span>{{ company_label }}</span>
+</nav>
+{% endblock %}
+{% block content %}
+<h1>{{ company_label }}</h1>
+<div class="grid">
+  {% for slug, label in sites.items() %}
+  <a class="card" href="{{ urls[slug] }}">
+    <span class="icon">{{ icons.get(slug, '🌐') }}</span>
+    <span class="label">{{ label }}</span>
+    <span class="count">{{ counts.get(slug, 0) }} رزومه/گفتگو</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

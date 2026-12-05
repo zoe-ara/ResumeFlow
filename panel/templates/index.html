@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}پنل رزومه‌ها — شرکت‌ها{% endblock %}
+{% block content %}
+<h1>یک شرکت را انتخاب کنید</h1>
+<div class="grid">
+  {% for slug in companies %}
+  <a class="card" href="{{ url_for('sites', company=slug) }}">
+    <span class="icon">{{ icons.get(slug, '🏢') }}</span>
+    <span class="label">{{ card_labels.get(slug, companies[slug]) }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

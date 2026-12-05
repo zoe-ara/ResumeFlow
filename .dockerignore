@@ -1,0 +1,7 @@
+.git
+.env
+outputs
+work
+__pycache__
+.pytest_cache
+*.zip

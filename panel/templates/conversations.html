@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}دیوار — {{ company_label }}{% endblock %}
+{% block breadcrumb %}
+<nav class="crumbs">
+  <a href="{{ url_for('index') }}">خانه</a><span class="sep">/</span>
+  <a href="{{ url_for('sites', company=company) }}">{{ company_label }}</a><span class="sep">/</span>
+  <span>{{ site_label }}</span>
+</nav>
+{% endblock %}
+{% block content %}
+<h1>گفتگوهای دیوار — {{ company_label }}</h1>
+<p class="note">دیوار آگهی جداگانه ندارد؛ ایجنت فقط به پیام‌ها پاسخ خودکار می‌دهد و رزومه‌ای از اینجا جمع نمی‌شود.</p>
+{% if not rows %}
+<p class="empty">هنوز گفتگویی ثبت نشده است.</p>
+{% else %}
+<table class="list">
+  <thead><tr><th>گفتگو</th><th>وضعیت</th><th>اولین مشاهده</th><th>تاریخ پاسخ</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <td><a href="{{ row.chat_url }}" target="_blank" rel="noopener">باز کردن در دیوار</a></td>
+    <td><span class="badge">{{ row.state_label }}</span></td>
+    <td>{{ row.first_seen_at }}</td>
+    <td>{{ row.replied_at or '—' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,163 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jobvision}
+      POSTGRES_USER: ${POSTGRES_USER:-jobvision}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [backend]
+
+  collector:
+    build: .
+    env_file: [.env]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      DISPLAY: :99
+      BROWSER_PROFILE_DIR: /data/browser-profile
+      SELECTORS_FILE: /app/config/selectors.yaml
+    volumes:
+      - browser_data:/data/browser-profile
+      - resume_data:/data/resumes
+      - ./config/selectors.yaml:/app/config/selectors.yaml:ro
+      - ./config/e_estekhdam_selectors.yaml:/app/config/e_estekhdam_selectors.yaml:ro
+    ports:
+      # Bound to the server's own LAN address, not just loopback: reachable
+      # as plain http from any machine on the office network/VPN, with no
+      # SSH tunnel. Never bind this to 0.0.0.0 — that would also reach the
+      # public internet if the server ever gets a public-facing interface.
+      - "${LAN_BIND_IP:?set LAN_BIND_IP in .env}:6080:6080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    shm_size: 1gb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [backend]
+
+  # Saba: same image, own browser profile/login and own Zobin routing
+  # (COMPANY_PROJECT_ID / COMPANY_ISSUE_TYPE_ID), sharing the main `db`.
+  collector-saba:
+    build: .
+    env_file: [.env.saba]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      DISPLAY: :99
+      BROWSER_PROFILE_DIR: /data/browser-profile
+      SELECTORS_FILE: /app/config/selectors.yaml
+    volumes:
+      - browser_data_saba:/data/browser-profile
+      - resume_data_saba:/data/resumes
+      - ./config/selectors.yaml:/app/config/selectors.yaml:ro
+      - ./config/e_estekhdam_selectors.yaml:/app/config/e_estekhdam_selectors.yaml:ro
+    ports:
+      - "${LAN_BIND_IP:?set LAN_BIND_IP in .env}:6081:6080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    shm_size: 1gb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [backend]
+
+  # Borna: same pattern as Saba, own browser profile/login and Zobin routing.
+  collector-borna:
+    build: .
+    env_file: [.env.borna]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      DISPLAY: :99
+      BROWSER_PROFILE_DIR: /data/browser-profile
+      SELECTORS_FILE: /app/config/selectors.yaml
+    volumes:
+      - browser_data_borna:/data/browser-profile
+      - resume_data_borna:/data/resumes
+      - ./config/selectors.yaml:/app/config/selectors.yaml:ro
+      - ./config/e_estekhdam_selectors.yaml:/app/config/e_estekhdam_selectors.yaml:ro
+    ports:
+      - "${LAN_BIND_IP:?set LAN_BIND_IP in .env}:6082:6080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    shm_size: 1gb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [backend]
+
+  # Read-only HR viewing panel: company -> site -> job posting -> resumes.
+  # Shares the same database; drives no browser; writes nothing anywhere.
+  panel:
+    build: ./panel
+    env_file: [.env]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      PANEL_USERNAME: ${PANEL_USERNAME:?set PANEL_USERNAME in .env}
+      PANEL_PASSWORD: ${PANEL_PASSWORD:?set PANEL_PASSWORD in .env}
+      PANEL_SECRET_KEY: ${PANEL_SECRET_KEY:?set PANEL_SECRET_KEY in .env}
+    volumes:
+      - resume_data:/data/resumes/main:ro
+      - resume_data_saba:/data/resumes/saba:ro
+      - resume_data_borna:/data/resumes/borna:ro
+    ports:
+      # Same reasoning as the noVNC ports above: the LAN address, not
+      # loopback, so anyone on the office network/VPN can open it directly.
+      - "${LAN_BIND_IP:?set LAN_BIND_IP in .env}:5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [backend]
+
+volumes:
+  postgres_data:
+  browser_data:
+    external: true
+    name: docker-ubuntu-novnc-ssh-tunnel-postgresql_browser_data
+  resume_data:
+    external: true
+    name: docker-ubuntu-novnc-ssh-tunnel-postgresql_resume_data
+  browser_data_saba:
+    external: true
+    name: docker-ubuntu-novnc-ssh-tunnel-postgresql_browser_data_saba
+  resume_data_saba:
+    external: true
+    name: docker-ubuntu-novnc-ssh-tunnel-postgresql_resume_data_saba
+  browser_data_borna:
+    external: true
+    name: docker-ubuntu-novnc-ssh-tunnel-postgresql_browser_data_borna
+  resume_data_borna:
+    external: true
+    name: docker-ubuntu-novnc-ssh-tunnel-postgresql_resume_data_borna
+
+networks:
+  backend:
+    external: true
+    name: docker-ubuntu-novnc-ssh-tunnel-postgresql_backend

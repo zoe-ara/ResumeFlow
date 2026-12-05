@@ -1,0 +1,7 @@
+# Verified read-only selectors for the pipeline-resume page.
+candidate_cards: "div[data-tour='pipeline-candidate']"
+candidate_link: "a[data-for$='_show']"
+download_link: "a[data-for$='_download']"
+logged_in_marker: "div[data-tour='pipeline-header']"
+login_marker: "form[action*='login'], input[type='password']"
+captcha_marker: "iframe[src*='captcha'], .g-recaptcha, [data-testid*='captcha']"

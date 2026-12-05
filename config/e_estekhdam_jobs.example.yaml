@@ -1,0 +1,11 @@
+version: 1
+source: e-estekhdam
+# Replace placeholders only after HR confirms the internal pipeline and Zubin unit.
+jobs:
+  - {key: senior_python_ai_developer, title: "برنامه نویس ارشد", pipeline_id: "1340001", zubin_destination_unit: "REPLACE_ZUBIN_DESTINATION_UNIT", required: ["Python", "PostgreSQL", "Django REST Framework"], preferred: ["RTSP", "ONVIF", "Redis", "پردازش تصویر"]}
+  - {key: legal_advisor, title: "مشاور حقوقی", pipeline_id: "1374950", zubin_destination_unit: "REPLACE_ZUBIN_DESTINATION_UNIT", required: ["حقوقی", "قرارداد"], preferred: ["تحقیق حقوقی", "فرآیندهای قضایی"]}
+  - {key: warehouse_clerk, title: "انباردار", pipeline_id: "1367650", zubin_destination_unit: "REPLACE_ZUBIN_DESTINATION_UNIT", required: ["انبارداری", "Excel"], preferred: ["کدگذاری", "رسید/حواله"]}
+  - {key: electrical_electronics_engineer, title: "کارشناس مهندسی برق و الکترونیک", pipeline_id: "1343810", zubin_destination_unit: "REPLACE_ZUBIN_DESTINATION_UNIT", required: ["مهندسی برق"], preferred: ["Altium", "KiCad", "اسیلوسکوپ"]}
+  - {key: foreign_trade_specialist, title: "کارشناس بازرگانی خارجی", pipeline_id: "1334602", zubin_destination_unit: "REPLACE_ZUBIN_DESTINATION_UNIT", required: ["زبان انگلیسی", "مایکروسافت آفیس"], preferred: ["صادرات", "واردات", "ثبت سفارش"]}
+  - {key: research_development_specialist, title: "کارشناس تحقیق و توسعه", pipeline_id: "1334241", zubin_destination_unit: "REPLACE_ZUBIN_DESTINATION_UNIT", required: ["مهندسی الکترونیک"], preferred: ["PLC", "Python", "جمع آوری داده"]}
+  - {key: industrial_accountant, title: "حسابدار صنعتی", pipeline_id: "1332775", zubin_destination_unit: "REPLACE_ZUBIN_DESTINATION_UNIT", required: ["حسابداری صنعتی", "قوانین حسابداری"], preferred: ["مغایرت گیری", "شرکت های تولیدی"]}

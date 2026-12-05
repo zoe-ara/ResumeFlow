@@ -1,0 +1,11 @@
+FROM docker-ubuntu-novnc-ssh-tunnel-postgresql-collector:latest
+
+# The Collector image is already present locally on the server.  Reset its
+# Supervisor entrypoint so this container runs only the small webhook process.
+ENTRYPOINT []
+WORKDIR /srv
+COPY webhook_receiver.py /srv/webhook_receiver.py
+RUN mkdir -p /data/events
+EXPOSE 8081
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=3)"
+CMD ["python", "/srv/webhook_receiver.py"]

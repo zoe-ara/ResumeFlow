@@ -1,0 +1,8 @@
+{
+  "note": "These selectors are examples. Copy verified values to .env after inspecting the authenticated employer page.",
+  "inbox_url": "https://jobvision.ir/employer",
+  "resume_card_selector": "[data-resume-id]",
+  "resume_link_selector": "a[href*='resume']",
+  "download_selector": "a[href*='download'], button:has-text('دانلود')",
+  "next_page_selector": ""
+}

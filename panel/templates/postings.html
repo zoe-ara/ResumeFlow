@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ company_label }} — {{ site_label }}{% endblock %}
+{% block breadcrumb %}
+<nav class="crumbs">
+  <a href="{{ url_for('index') }}">خانه</a><span class="sep">/</span>
+  <a href="{{ url_for('sites', company=company) }}">{{ company_label }}</a><span class="sep">/</span>
+  <span>{{ site_label }}</span>
+</nav>
+{% endblock %}
+{% block content %}
+<h1>آگهی‌های {{ site_label }} — {{ company_label }}</h1>
+{% if not rows %}
+<p class="empty">هنوز هیچ آگهی‌ای برای این شرکت ثبت نشده است.</p>
+{% else %}
+<table class="list">
+  <thead><tr>
+    <th>عنوان آگهی</th><th>تعداد رزومه</th>{% if show_matched %}<th>منطبق</th>{% endif %}<th>آخرین رزومه</th>
+  </tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <td><a href="{{ row.url }}">{{ row.title }}</a></td>
+    <td>{{ row.total }}</td>
+    {% if show_matched %}<td>{{ row.matched }}</td>{% endif %}
+    <td>{{ row.last_seen }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
