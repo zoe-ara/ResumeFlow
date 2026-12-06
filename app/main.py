@@ -7,6 +7,7 @@ from .db import make_db
 from .settings import Settings
 from .e_estekhdam import run_once as run_e_estekhdam_once
 from .divar_chat import run_once as run_divar_chat_once
+from .zobin_dispatch_loop import start_dispatch_thread
 
 def main() -> None:
     settings = Settings()
@@ -14,6 +15,7 @@ def main() -> None:
                         format="%(asctime)s %(levelname)s %(name)s %(message)s")
     engine, session_factory = make_db(settings)
     collector = Collector(settings, session_factory)
+    start_dispatch_thread(session_factory)
     while True:
         try:
             collector.run_once()

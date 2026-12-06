@@ -6,7 +6,7 @@ import json
 import hashlib
 import re
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import urljoin
 import requests
@@ -203,29 +203,39 @@ def _download_resume_pdf(page, selector: str, key: str) -> Path:
 def _dispatch_pending_matches(context, selectors: dict, session_factory, pipeline_ids: list[str]) -> None:
     """Deliver a reviewed e-estekhdam match through explicit gates.
 
-    Default mode requires one exact application key.  Automatic mode requires
-    an additional, e-estekhdam-specific opt-in and a blank test key.
+    e-estekhdam has its own test-application allowlist
+    (E_ESTEKHDAM_WORKFLOW_TEST_APPLICATION_ID), independent of the shared
+    COMPANY_WORKFLOW_TEST_APPLICATION_ID used by the JobVision pipeline and
+    other sources — clearing one never changes what the other is allowed to
+    send. Default mode requires one exact e-estekhdam application key.
+    Automatic mode requires an additional, e-estekhdam-specific opt-in and a
+    cutoff timestamp.
     """
     company_settings = CompanySettings.from_env()
     auto_send = os.environ.get("E_ESTEKHDAM_ZOBIN_AUTO_SEND_ENABLED", "false").lower() == "true"
     auto_send_after = os.environ.get("E_ESTEKHDAM_ZOBIN_AUTO_SEND_AFTER", "").strip()
+    test_application_id = os.environ.get("E_ESTEKHDAM_WORKFLOW_TEST_APPLICATION_ID", "").strip()
     if not (company_settings.enabled and company_settings.send_enabled):
         return
-    if not auto_send and not company_settings.test_application_id:
+    if not auto_send and not test_application_id:
         return
     if auto_send and not auto_send_after:
         log.warning("e_estekhdam_auto_delivery_paused_missing_cutoff")
         return
+    # A scoped copy for e-estekhdam's own dispatch calls only: CompanyWorkflow.dispatch()
+    # re-checks test_application_id internally, so this keeps that check aligned
+    # with e-estekhdam's own key instead of the shared one meant for other sources.
+    dispatch_settings = replace(company_settings, test_application_id=test_application_id)
     with session_factory() as session:
         pending = _pending_matches(session, pipeline_ids, auto_send_after if auto_send else None)
-        if company_settings.test_application_id:
-            pending = [row for row in pending if row["application_key"] == company_settings.test_application_id]
+        if test_application_id:
+            pending = [row for row in pending if row["application_key"] == test_application_id]
         if not pending:
             return
         # An expired Zobin login must not use up each application's single delivery attempt.
         probe = context.new_page()
         try:
-            if not SyncPlaywrightCompanyGateway(probe, company_settings).is_ready():
+            if not SyncPlaywrightCompanyGateway(probe, dispatch_settings).is_ready():
                 log.warning("e_estekhdam_delivery_paused_zobin_login_required")
                 return
         finally:
@@ -265,9 +275,9 @@ def _dispatch_pending_matches(context, selectors: dict, session_factory, pipelin
                 )
                 company_page = context.new_page()
                 result = CompanyWorkflow(
-                    company_settings,
+                    dispatch_settings,
                     SqlAlchemyDeliveryStore(session),
-                    SyncPlaywrightCompanyGateway(company_page, company_settings),
+                    SyncPlaywrightCompanyGateway(company_page, dispatch_settings),
                 ).dispatch(MATCH_FOR_HR_REVIEW, resume)
                 log.info("e_estekhdam_delivery_result key=%s result=%s", key, result)
             except Exception as exc:
@@ -338,7 +348,9 @@ def run_once(session_factory) -> int:
                         stored += 1
                     session.commit()
                 log.info("e_estekhdam_pipeline_collected pipeline=%s count=%s", job.pipeline_id, cards.count())
-            _dispatch_pending_matches(page.context, selectors, session_factory, [job.pipeline_id for job in jobs])
+            # The main company delivers from its own retrying loop (zobin_dispatch_loop).
+            if settings.company_slug != "main":
+                _dispatch_pending_matches(page.context, selectors, session_factory, [job.pipeline_id for job in jobs])
         finally:
             page.close()
     return stored

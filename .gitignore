@@ -56,3 +56,7 @@ Thumbs.db
 *.backup*
 *.lock
 /app/jobvision_filter_backup.py
+
+# Local Claude Code project harness notes (not for sharing/distribution)
+/CLAUDE.md
+/AGENTS.md
