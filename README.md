@@ -108,6 +108,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for component responsibilities,
 - [docs/CONFIGURATION.md](docs/CONFIGURATION.md) — full environment variable reference
 - [docs/SECURITY.md](docs/SECURITY.md) — data handling, authentication, signing, network exposure
 - [docs/TESTING.md](docs/TESTING.md) — running the test suite, known gaps
+- [docs/DEMO.md](docs/DEMO.md) — run the panel locally with fictional demo data
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) — operational issues and known dead/legacy artifacts
 
 ## Known limitations

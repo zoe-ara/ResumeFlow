@@ -1,0 +1,35 @@
+# Public demo of the HR viewing panel with fictional, auto-generated data.
+# Standalone: uses no .env, no real credentials, no collectors, no resume files.
+#
+#   docker compose -f docker-compose.demo.yml up --build
+#   open http://127.0.0.1:5000   (login shown on the page: demo / demo)
+name: resumeflow-demo
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+    tmpfs: [/var/lib/postgresql/data]   # throw-away; data is re-seeded on every start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  panel:
+    build: ./panel
+    environment:
+      PANEL_DEMO: "1"
+      DATABASE_URL: postgresql://demo:demo@db:5432/demo
+      PANEL_USERNAME: demo
+      PANEL_PASSWORD: demo
+      PANEL_SECRET_KEY: demo-only-not-a-secret
+    command: ["sh", "-c", "python demo_seed.py && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --timeout 30 app:app"]
+    ports:
+      - "${DEMO_BIND:-127.0.0.1}:5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy

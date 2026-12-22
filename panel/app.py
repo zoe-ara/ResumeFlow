@@ -57,6 +57,14 @@ DIVAR_STATE_LABEL = {
 
 RESUME_FILES_ROOT = "/data/resumes"  # one read-only sub-folder per company, see docker-compose.yml
 
+# Demo mode (PANEL_DEMO=1, see docker-compose.demo.yml): fictional companies and
+# a banner, so the panel can be shown publicly with seeded fake data only.
+DEMO = os.environ.get("PANEL_DEMO") == "1"
+if DEMO:
+    COMPANIES = {"alpha": "شرکت نمونه آلفا", "beta": "شرکت نمونه بتا", "gamma": "شرکت نمونه گاما"}
+    COMPANY_ICON = {"alpha": "🔵", "beta": "🟠", "gamma": "🟢"}
+    COMPANY_CARD_LABEL = {}
+
 
 def _dsn() -> str:
     url = os.environ.get("DATABASE_URL", "")
@@ -105,6 +113,14 @@ _ensure_company_columns()
 
 def fmt(value) -> str:
     return value.strftime("%Y-%m-%d %H:%M") if value else ""
+
+
+@app.context_processor
+def inject_demo():
+    hint = None
+    if DEMO:
+        hint = f"{os.environ.get('PANEL_USERNAME', '')} / {os.environ.get('PANEL_PASSWORD', '')}"
+    return {"demo": DEMO, "demo_login_hint": hint}
 
 
 @app.before_request
@@ -230,7 +246,7 @@ def jobvision_resumes(company: str, job_post_id: int):
     return render_template(
         "resumes.html", company=company, company_label=COMPANIES[company],
         site="jobvision", site_label=SITES["jobvision"], posting_label=f"آگهی شماره {job_post_id}",
-        rows=rows, show_download=True,
+        rows=rows, show_download=not DEMO,
     )
 
 
@@ -279,7 +295,7 @@ def e_estekhdam_resumes(company: str, pipeline_id: str):
     return render_template(
         "resumes.html", company=company, company_label=COMPANIES[company],
         site="e-estekhdam", site_label=SITES["e-estekhdam"], posting_label=f"آگهی {pipeline_id}",
-        rows=rows, show_download=True,
+        rows=rows, show_download=not DEMO,
     )
 
 

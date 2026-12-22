@@ -64,3 +64,4 @@ table.list a { color: var(--accent); text-decoration: none; }
 .login-box input[type="text"], .login-box input[type="password"] { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
 .login-box button { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 10px; font: inherit; cursor: pointer; }
 .login-box .error { color: #b3261e; }
+.demo-banner { background: #fff4d6; color: #6b4e00; text-align: center; padding: 6px 12px; font-size: 0.85rem; border-bottom: 1px solid #f0dca0; }

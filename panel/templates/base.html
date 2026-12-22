@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+{% if demo %}<div class="demo-banner">نسخه نمایشی — همه شرکت‌ها، آگهی‌ها و متقاضیان ساختگی هستند.</div>{% endif %}
 <header class="topbar">
   <a class="brand" href="{{ url_for('index') }}">پنل رزومه‌ها</a>
   {% block breadcrumb %}{% endblock %}

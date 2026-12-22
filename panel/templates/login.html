@@ -4,6 +4,7 @@
 <div class="login-box">
   <h1>ورود</h1>
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if demo_login_hint %}<p class="note">ورود نمایشی: <span dir="ltr">{{ demo_login_hint }}</span></p>{% endif %}
   <form method="post">
     <input type="hidden" name="next" value="{{ next }}">
     <label>نام کاربری
