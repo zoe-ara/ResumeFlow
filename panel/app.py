@@ -18,6 +18,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("PANEL_SECRET_KEY", "")
 app.permanent_session_lifetime = timedelta(days=14)
 
+# Display names of the three tenant companies. Replace each placeholder with the
+# real company name for your deployment ("main", "saba", "borna" are only slugs).
 COMPANIES = {
     "main": "[نام شرکت اول را اینجا بنویسید]",
     "saba": "[نام شرکت دوم را اینجا بنویسید]",
@@ -32,7 +34,7 @@ SITES = {
 COMPANY_ICON = {"main": "🟡", "saba": "🟣", "borna": "🟢"}
 # Short label shown only under the icon on the home page; the full legal name
 # still appears everywhere else (page titles, breadcrumbs).
-COMPANY_CARD_LABEL = {}
+COMPANY_CARD_LABEL: dict[str, str] = {}  # optional short label per slug, e.g. {"main": "ACME"}
 SITE_ICON = {"jobvision": "🧑‍💼", "e-estekhdam": "📋", "divar": "🏠"}
 
 JOBVISION_STATUS_LABEL = {

@@ -10,6 +10,9 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 CONTAINER = "docker-ubuntu-novnc-ssh-tunnel-postgresql-collector-1"
+# Company name used in the ticket title; set it via the COMPANY_NAME environment variable.
+COMPANY_NAME_PLACEHOLDER = "[نام شرکت را اینجا بنویسید]"
+COMPANY_NAME = os.environ.get("COMPANY_NAME", COMPANY_NAME_PLACEHOLDER)
 MONTHS = (
     "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
     "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
@@ -521,7 +524,9 @@ def main():
         return
 
     year, month = (jy - 1, 12) if jm == 1 else (jy, jm - 1)
-    title = f"پرداخت کارانه ( حق السرویس ) {MONTHS[month - 1]} ماه سال 1405 پرسنل شرکت [نام شرکت را اینجا بنویسید]"
+    if COMPANY_NAME == COMPANY_NAME_PLACEHOLDER and not check:
+        raise SystemExit("Set the COMPANY_NAME environment variable to your company's name first.")
+    title = f"پرداخت کارانه ( حق السرویس ) {MONTHS[month - 1]} ماه سال 1405 پرسنل شرکت {COMPANY_NAME}"
 
     with (ROOT / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
