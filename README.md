@@ -21,6 +21,18 @@ The system operates three independent tenant deployments (`main`, `saba`, `borna
 - No credential management, login automation, or CAPTCHA/bot-detection bypass. All sessions are established manually by a human operator through the embedded noVNC desktop; the system only reuses an already-authenticated browser context.
 - No autonomous retry of ambiguous or failed deliveries — these are parked as `manual_review` and require explicit human/operator action.
 
+## Screenshots
+
+The read-only HR panel, shown in [demo mode](docs/DEMO.md) — all companies, postings and candidates are fictional, auto-generated data.
+
+| Companies | Job sites per company |
+| --- | --- |
+| ![Company selection screen of the demo panel](docs/images/01-companies.png) | ![Job sites available for one company](docs/images/02-job-sites.png) |
+
+| Job postings with match counts | Resumes of one posting with review status |
+| --- | --- |
+| ![List of job postings with resume and match counts](docs/images/03-job-postings.png) | ![Resumes received for one posting with HR-review status](docs/images/04-resumes.png) |
+
 ## Architecture
 
 ```mermaid
