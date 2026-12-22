@@ -7,6 +7,7 @@
   <a class="card" href="{{ url_for('sites', company=slug) }}">
     <span class="icon">{{ icons.get(slug, '🏢') }}</span>
     <span class="label">{{ card_labels.get(slug, companies[slug]) }}</span>
+    {% if stats[slug].total %}<span class="stats"><span class="badge info">{{ stats[slug].total }} رزومه</span><span class="badge ok">{{ stats[slug].matched }} منطبق</span></span>{% endif %}
   </a>
   {% endfor %}
 </div>

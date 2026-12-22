@@ -12,20 +12,20 @@
 {% if not rows %}
 <p class="empty">هنوز هیچ آگهی‌ای برای این شرکت ثبت نشده است.</p>
 {% else %}
-<table class="list">
+<div class="table-wrap"><table class="list">
   <thead><tr>
-    <th>عنوان آگهی</th><th>تعداد رزومه</th>{% if show_matched %}<th>منطبق</th>{% endif %}<th>آخرین رزومه</th>
+    <th>عنوان آگهی</th><th>تعداد رزومه</th>{% if show_matched %}<th>منطبق</th>{% endif %}<th class="hide-sm">آخرین رزومه</th>
   </tr></thead>
   <tbody>
   {% for row in rows %}
   <tr>
     <td><a href="{{ row.url }}">{{ row.title }}</a></td>
-    <td>{{ row.total }}</td>
-    {% if show_matched %}<td>{{ row.matched }}</td>{% endif %}
-    <td>{{ row.last_seen }}</td>
+    <td class="num">{{ row.total }}</td>
+    {% if show_matched %}<td><span class="match"><b>{{ row.matched }}</b><span class="bar"><i style="width: {{ row.pct }}%"></i></span></span></td>{% endif %}
+    <td class="ltr hide-sm">{{ row.last_seen }}</td>
   </tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endif %}
 {% endblock %}

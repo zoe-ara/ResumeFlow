@@ -57,6 +57,9 @@ DIVAR_STATE_LABEL = {
     "baseline": "قدیمی (قبل از راه‌اندازی)",
 }
 
+STATUS_CLASS = {"MATCH_FOR_HR_REVIEW": "ok", "NO_MATCH": "no", "NOT_MATCH": "no", "UNCLEAR": "warn"}
+DIVAR_STATE_CLASS = {"completed": "ok", "pending": "warn", "reserved": "info", "manual_review": "no"}
+
 RESUME_FILES_ROOT = "/data/resumes"  # one read-only sub-folder per company, see docker-compose.yml
 
 # Demo mode (PANEL_DEMO=1, see docker-compose.demo.yml): fictional companies and
@@ -169,8 +172,25 @@ def _company_or_404(company: str) -> str:
 
 @app.route("/")
 def index():
+    stats = {slug: {"total": 0, "matched": 0} for slug in COMPANIES}
+    try:
+        for table, status_col, matched_value in (
+            ("resumes", "filter_status", "MATCH_FOR_HR_REVIEW"),
+            ("e_estekhdam_applications", "analysis_status", "MATCH_FOR_HR_REVIEW"),
+        ):
+            for row in query(
+                f"SELECT company, count(*) AS total, "
+                f"count(*) FILTER (WHERE {status_col} = %(m)s) AS matched "
+                f"FROM {table} WHERE company IS NOT NULL GROUP BY company",
+                {"m": matched_value},
+            ):
+                if row["company"] in stats:
+                    stats[row["company"]]["total"] += row["total"]
+                    stats[row["company"]]["matched"] += row["matched"]
+    except psycopg.errors.UndefinedTable:
+        pass  # nothing collected yet; cards simply show no numbers
     return render_template(
-        "index.html", companies=COMPANIES, icons=COMPANY_ICON, card_labels=COMPANY_CARD_LABEL
+        "index.html", companies=COMPANIES, icons=COMPANY_ICON, card_labels=COMPANY_CARD_LABEL, stats=stats
     )
 
 
@@ -218,6 +238,7 @@ def jobvision_postings(company: str):
     )
     for row in rows:
         row["last_seen"] = fmt(row["last_seen"])
+        row["pct"] = round(100 * row["matched"] / row["total"]) if row["total"] else 0
         row["url"] = url_for("jobvision_resumes", company=company, job_post_id=row["job_post_id"])
     return render_template(
         "postings.html", company=company, company_label=COMPANIES[company],
@@ -241,6 +262,7 @@ def jobvision_resumes(company: str, job_post_id: int):
     for row in rows:
         row["discovered_at"] = fmt(row["discovered_at"])
         row["status_label"] = JOBVISION_STATUS_LABEL.get(row["filter_status"], row["filter_status"] or "—")
+        row["status_class"] = STATUS_CLASS.get(row["filter_status"], "")
         row["download_url"] = (
             url_for("download_file", company=company, relpath=row["relative_path"])
             if row["relative_path"] else None
@@ -290,6 +312,7 @@ def e_estekhdam_resumes(company: str, pipeline_id: str):
     for row in rows:
         row["discovered_at"] = fmt(row["discovered_at"])
         row["status_label"] = E_ESTEKHDAM_STATUS_LABEL.get(row["analysis_status"], row["analysis_status"] or "—")
+        row["status_class"] = STATUS_CLASS.get(row["analysis_status"], "")
         row["download_url"] = (
             url_for("download_e_estekhdam_file", company=company, relpath=row["resume_relative_path"])
             if row["resume_relative_path"] else None
@@ -317,6 +340,7 @@ def divar_conversations(company: str):
         row["first_seen_at"] = fmt(row["first_seen_at"])
         row["replied_at"] = fmt(row["replied_at"])
         row["state_label"] = DIVAR_STATE_LABEL.get(row["state"], row["state"])
+        row["state_class"] = DIVAR_STATE_CLASS.get(row["state"], "")
     return render_template(
         "conversations.html", company=company, company_label=COMPANIES[company],
         site_label=SITES["divar"], rows=rows,

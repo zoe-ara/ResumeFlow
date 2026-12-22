@@ -13,7 +13,7 @@
 {% if not rows %}
 <p class="empty">هنوز رزومه‌ای برای این آگهی ثبت نشده است.</p>
 {% else %}
-<table class="list">
+<div class="table-wrap"><table class="list">
   <thead><tr>
     <th>نام متقاضی</th><th>وضعیت</th><th>تاریخ دریافت</th>{% if show_download %}<th>فایل رزومه</th>{% endif %}
   </tr></thead>
@@ -21,14 +21,14 @@
   {% for row in rows %}
   <tr>
     <td>{{ row.candidate_name or 'نامشخص' }}</td>
-    <td><span class="badge">{{ row.status_label }}</span></td>
-    <td>{{ row.discovered_at }}</td>
+    <td><span class="badge {{ row.status_class }}">{{ row.status_label }}</span></td>
+    <td class="ltr">{{ row.discovered_at }}</td>
     {% if show_download %}
     <td>{% if row.download_url %}<a href="{{ row.download_url }}">دانلود</a>{% else %}—{% endif %}</td>
     {% endif %}
   </tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endif %}
 {% endblock %}

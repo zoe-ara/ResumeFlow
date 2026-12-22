@@ -13,18 +13,18 @@
 {% if not rows %}
 <p class="empty">هنوز گفتگویی ثبت نشده است.</p>
 {% else %}
-<table class="list">
+<div class="table-wrap"><table class="list">
   <thead><tr><th>گفتگو</th><th>وضعیت</th><th>اولین مشاهده</th><th>تاریخ پاسخ</th></tr></thead>
   <tbody>
   {% for row in rows %}
   <tr>
     <td><a href="{{ row.chat_url }}" target="_blank" rel="noopener">باز کردن در دیوار</a></td>
-    <td><span class="badge">{{ row.state_label }}</span></td>
-    <td>{{ row.first_seen_at }}</td>
-    <td>{{ row.replied_at or '—' }}</td>
+    <td><span class="badge {{ row.state_class }}">{{ row.state_label }}</span></td>
+    <td class="ltr">{{ row.first_seen_at }}</td>
+    <td class="ltr">{{ row.replied_at or '—' }}</td>
   </tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endif %}
 {% endblock %}
