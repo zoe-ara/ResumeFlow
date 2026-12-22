@@ -28,6 +28,12 @@ class Resume(Base):
     webhook_attempts: Mapped[int] = mapped_column(Integer, default=0)
     webhook_status: Mapped[str] = mapped_column(String(50), default="pending")
 
+    # Which company's container wrote this row, and the job post's title at
+    # the time it was last seen. Both are read by the panel app only; the
+    # collector itself never filters on them.
+    company: Mapped[str | None] = mapped_column(Text, nullable=True)
+    job_title: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     # These fields hold an evidence report for human HR review. They do not
     # represent a hiring score, ranking, or final employment decision.
     job_post_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)

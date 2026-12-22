@@ -115,7 +115,7 @@ class JobVisionClient:
 
     def get_job_header_data(self, job_post_id: int) -> dict[str, Any]:
         return self._get("jobpost/GetJobHeaderData", {"jobPostId": job_post_id})
-ّ
+
     def get_matching_config(self, job_post_id: int) -> dict[str, Any]:
         return self._get("JobPost/GetJobPostMatchingConfigs", {"jobPostId": job_post_id})
 
@@ -175,6 +175,50 @@ class JobVisionClient:
             except (TypeError, ValueError):
                 continue
         return ids
+
+    def get_suggested_cv_cards(self, job_post_id: int, cv_ids: list[int]) -> list[dict[str, Any]]:
+        """Hydrate a batch of JobVision "Suggested Resumes" card summaries.
+
+        Confirmed via the employer web app's own network traffic. Unlike the
+        other endpoints here, this one returns a JSON *list* under "data", not
+        a dict, so `_get`'s dict-unwrapping is bypassed and the envelope is
+        read directly.
+        """
+        payload = self._get(
+            "SuggestedCv/GetListOfSuggestedCvCards",
+            {"jobpostId": job_post_id, "listOfCvIds": ",".join(str(x) for x in cv_ids)},
+        )
+        data = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(data, list):
+            raise JobVisionClientError("Unexpected suggested-cv-cards response from JobVision")
+        return data
+
+    def list_suggested_cv_ids(self, job_post_id: int, sort_by: int = 1) -> list[int]:
+        """Every "Suggested Resume" cvId JobVision has for one job post.
+
+        Confirmed via the employer web app's own network traffic: the
+        response's own top-level "listOfAllCvIds" is already the flattened
+        union across every suggested-cv "pack" for this job post.
+        """
+        data = self._get(
+            "SuggestedCv/GetListOfFilteredSuggestedPacksWithCvIds",
+            {"sortBy": sort_by, "jobPostId": job_post_id},
+        )
+        ids = data.get("listOfAllCvIds") if isinstance(data, dict) else None
+        if not isinstance(ids, list):
+            raise JobVisionClientError("Unexpected suggested-cv-id-list response from JobVision")
+        return [int(x) for x in ids if isinstance(x, (int, str)) and str(x).strip()]
+
+    def get_suggested_cv_details(self, job_post_id: int, cv_id: int, cvlang: str = "1") -> dict[str, Any]:
+        """Full CV detail for one suggested resume: same `cvDetail` shape as
+        get_application_details, so it is a drop-in for the existing HR
+        filter (jobvision_filter.extract_candidate_facts) and the existing
+        Zobin comment builder (company_workflow.complete_comment).
+        """
+        return self._get(
+            "SuggestedCv/GetCvDetails",
+            {"jobPostId": job_post_id, "cvId": cv_id, "cvLang": cvlang},
+        )
 
 
 class JobRequirementCache:
